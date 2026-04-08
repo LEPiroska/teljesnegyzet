@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Teljes négyzetté alakítás gyakorló</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #eef2f7;
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+    }
+    h1 { text-align: center; }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        margin-top: 20px;
+    }
+
+    button {
+        padding: 10px 20px;
+        margin-top: 10px;
+        cursor: pointer;
+        background: #0078ff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    button:hover { background: #005fcc; }
+
+    input, select {
+        padding: 8px;
+        font-size: 16px;
+        margin: 5px 0;
+    }
+
+    .result {
+        margin-top: 15px;
+        padding: 10px;
+        background: #e8f5e9;
+        border-left: 4px solid #4caf50;
+    }
+    .wrong {
+        background:#ffebee;
+        border-left-color:#f44336;
+    }
+
+    .explanation {
+        background: #fff8e1;
+        border-left: 4px solid #ffb300;
+        padding: 10px;
+        margin-top: 10px;
+    }
+
+    /* Grafikus panel */
+    #graphicPanel {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f0f7ff;
+        border-left: 4px solid #2196f3;
+        border-radius: 8px;
+    }
+
+    .step {
+        font-size: 18px;
+        margin: 10px 0;
+        opacity: 0;
+        transition: opacity 0.8s ease-in-out;
+    }
+    .step.visible {
+        opacity: 1;
+    }
+
+    .highlight {
+        color: #d32f2f;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<h1>Teljes négyzetté alakítás gyakorló</h1>
+
+<div class="card">
+
+    <label><strong>Nehézségi szint:</strong></label>
+    <select id="difficulty">
+        <option value="easy">Könnyű (x² + bx + c)</option>
+        <option value="medium">Közepes (ax² + bx + c, osztható)</option>
+        <option value="hard">Nehéz (általános ax² + bx + c)</option>
+    </select>
+
+    <br><br>
+
+    <label>
+        <input type="checkbox" id="showExplanation"> Részletes magyarázatot kérek
+    </label>
+
+    <p><strong>Feladat:</strong></p>
+    <p id="task">Kattints az „Új feladat” gombra!</p>
+
+    <button onclick="newTask()">Új feladat</button>
+
+    <h3>1. Lépés: Add meg a kiegészítendő tagot!</h3>
+    <p id="step1exp"></p>
+    <label>(b/2a)² = </label>
+    <input type="number" id="userSquare">
+    <button onclick="checkStep1()">Ellenőrzés</button>
+    <div id="step1result"></div>
+
+    <h3>2. Lépés: Írd fel teljes négyzet alakban!</h3>
+    <p>Formátum: a(x + m)² + n</p>
+    <label>m = </label><input type="number" id="mVal">
+    <label>n = </label><input type="number" id="nVal">
+    <button onclick="checkStep2()">Ellenőrzés</button>
+    <div id="step2result"></div>
+
+    <h2>Grafikus átalakítás</h2>
+    <div id="graphicPanel">
+        <div id="g1" class="step"></div>
+        <div id="g2" class="step"></div>
+        <div id="g3" class="step"></div>
+        <div id="g4" class="step"></div>
+    </div>
+
+</div>
+
+<script>
+let a, b, c;
+let squareTerm, mCorrect, nCorrect;
+
+function newTask() {
+    let diff = document.getElementById("difficulty").value;
+
+    if (diff === "easy") {
+        a = 1;
+        b = Math.floor(Math.random() * 10) - 5;
+        c = Math.floor(Math.random() * 20) - 10;
+    }
+    if (diff === "medium") {
+        a = [1,2,3,4][Math.floor(Math.random()*4)];
+        b = Math.floor(Math.random() * 20) - 10;
+        c = Math.floor(Math.random() * 20) - 10;
+        if (b % a !== 0) b += (a - (b % a));
+    }
+    if (diff === "hard") {
+        a = Math.floor(Math.random() * 5) + 1;
+        b = Math.floor(Math.random() * 20) - 10;
+        c = Math.floor(Math.random() * 20) - 10;
+    }
+
+    document.getElementById("task").innerText =
+        `Alakítsd teljes négyzetté:  ${a}x² + ${b}x + ${c}`;
+
+    document.getElementById("step1exp").innerText =
+        `Kiegészítendő rész: ${a}x² + ${b}x`;
+
+    squareTerm = (b/(2*a))**2;
+    mCorrect = b/(2*a);
+    nCorrect = c - a * squareTerm;
+
+    document.getElementById("step1result").innerHTML = "";
+    document.getElementById("step2result").innerHTML = "";
+    document.getElementById("userSquare").value = "";
+    document.getElementById("mVal").value = "";
+    document.getElementById("nVal").value = "";
+
+    resetGraphics();
+    runGraphics();
+}
+
+function checkStep1() {
+    let user = Number(document.getElementById("userSquare").value);
+    let box = document.getElementById("step1result");
+    let explain = document.getElementById("showExplanation").checked;
+
+    if (user === squareTerm) {
+        box.innerHTML = `<div class="result">✔ Helyes! A kiegészítő tag: ${squareTerm}</div>`;
+    } else {
+        box.innerHTML = `<div class="result wrong">✘ Nem jó. A helyes érték: ${squareTerm}</div>`;
+    }
+
+    if (explain) {
+        box.innerHTML += `
+            <div class="explanation">
+                A teljes négyzetté alakítás első lépése, hogy a 
+                <strong>(b/2a)²</strong> kifejezést hozzáadjuk és kivonjuk.  
+                Itt b = ${b}, a = ${a}, így (b/2a)² = (${b}/(2·${a}))² = ${squareTerm}.
+            </div>`;
+    }
+}
+
+function checkStep2() {
+    let mUser = Number(document.getElementById("mVal").value);
+    let nUser = Number(document.getElementById("nVal").value);
+    let box = document.getElementById("step2result");
+    let explain = document.getElementById("showExplanation").checked;
+
+    if (mUser === mCorrect && nUser === nCorrect) {
+        box.innerHTML = `<div class="result">✔ Helyes! A teljes négyzet alak: ${a}(x + ${mCorrect})² + ${nCorrect}</div>`;
+    } else {
+        box.innerHTML = `<div class="result wrong">✘ Nem jó. A helyes alak: ${a}(x + ${mCorrect})² + ${nCorrect}</div>`;
+    }
+
+    if (explain) {
+        box.innerHTML += `
+            <div class="explanation">
+                A teljes négyzet alakja:  
+                <strong>a(x + b/2a)² + (c - a(b/2a)²)</strong>.  
+                Ezért m = ${mCorrect}, n = ${nCorrect}.
+            </div>`;
+    }
+}
+
+/* ---------------- GRAFIKUS ÁBRÁZOLÁS ---------------- */
+
+function resetGraphics() {
+    document.querySelectorAll(".step").forEach(s => s.classList.remove("visible"));
+}
+
+function runGraphics() {
+    setTimeout(() => {
+        document.getElementById("g1").innerHTML =
+            `1. Kiindulás: <strong>${a}x² + ${b}x + ${c}</strong>`;
+        document.getElementById("g1").classList.add("visible");
+    }, 300);
+
+    setTimeout(() => {
+        document.getElementById("g2").innerHTML =
+            `2. Kiemeljük az <span class="highlight">a</span>-t:  
+            <strong>${a}(x² + ${(b/a).toFixed(2)}x)</strong>`;
+        document.getElementById("g2").classList.add("visible");
+    }, 1200);
+
+    setTimeout(() => {
+        document.getElementById("g3").innerHTML =
+            `3. Hozzáadjuk és kivonjuk a kiegészítő tagot:  
+            <strong>${a}(x² + ${(b/a).toFixed(2)}x + <span class="highlight">${squareTerm}</span>) - ${a*squareTerm} + ${c}</strong>`;
+        document.getElementById("g3").classList.add("visible");
+    }, 2100);
+
+    setTimeout(() => {
+        document.getElementById("g4").innerHTML =
+            `4. Teljes négyzet alak:  
+            <strong>${a}(x + ${mCorrect})² + ${nCorrect}</strong>`;
+        document.getElementById("g4").classList.add("visible");
+    }, 3000);
+}
+</script>
+
+</body>
+</html>
